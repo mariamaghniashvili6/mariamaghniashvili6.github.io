@@ -1,0 +1,408 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm py-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-3" routerLink="/">Online Store</a>
+
+        <div class="d-flex align-items-center gap-3">
+            <input [(ngModel)]="searchQuery" (input)="searchbar()" class="form-control search-input" type="search"
+                placeholder="Search products..." />
+
+            <div class="nav-links d-flex align-items-center gap-3">
+                <a routerLink="/cart" class="nav-link-custom">🛒 Cart ({{ cartProductIds.length }})</a>
+
+                @if (!isLoggedIn) {
+                <button class="btn btn-outline-light btn-sm" (click)="openRegisterModal()">Register</button>
+                <button class="btn btn-outline-light btn-sm" (click)="openLoginModal()">Login</button>
+                }
+
+                @if (isLoggedIn) {
+                <img [src]="currentUser?.avatar || 'assets/default-avatar.png'" (click)="openProfileModal()"
+                    class="avatar-img">
+                }
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- register show -->
+
+@if(showRegisterModal){
+<div class="modal-backdrop" (click)="closeRegisterModal()">
+    <div class="modal-box Register-modal" (click)="$event.stopPropagation()">
+        <button class="modal-close" (click)="closeRegisterModal()">✕</button>
+        <h2 class="reg-title">Create account</h2>
+        <p class="reg-sub">Join us to start shopping</p>
+
+        <form #registerForm="ngForm" (ngSubmit)="registerForm.valid && signup(registerForm.value)">
+            <div class="form-row">
+                <div class="form-group">
+                    <input type="text" ngModel name="firstName" #firstName="ngModel" required minlength="2"
+                        [class.is-invalid]="firstName.invalid && firstName.touched" class="form-control"
+                        placeholder="Enter name">
+
+                    <span class="error" *ngIf="firstName.touched && firstName.errors?.['required']">Required</span>
+                    <span class="error" *ngIf="firstName.touched && firstName.errors?.['minlength']">Min 2
+                        characters</span>
+                </div>
+                <div class="form-group">
+                    <input type="text" ngModel name="lastName" class="form-control" #lastName="ngModel" required
+                        minlength="2" [class.is-invalid]="lastName.invalid && lastName.touched"
+                        placeholder="Enter last name">
+
+
+                    <span class="error" *ngIf="lastName.touched && lastName.errors?.['required']">Required</span>
+                    <span class="error" *ngIf="lastName.touched && lastName.errors?.['minlength']">Min 2
+                        characters</span>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <input type="number" ngModel name="age" #age="ngModel" required min="18" max="100"
+                        class="form-control" [class.is-invalid]="age.invalid && age.touched" placeholder="Enter age">
+
+                    <span class="error" *ngIf="age.touched && age.errors?.['required']">Required</span>
+                    <span class="error" *ngIf="age.touched && age.errors?.['min']">Must be at least 18</span>
+                </div>
+
+                <div class="form-group">
+                    <select ngModel name="gender" #gender="ngModel" required
+                        [class.is-invalid]="gender.invalid && gender.touched" class="form-control">
+                        <option disabled value="" selected>Select</option>
+                        <option value="MALE">Male</option>
+                        <option value="FEMALE">Female</option>
+                    </select>
+                    <span class="error" *ngIf="gender.touched && gender.errors?.['required']">Required</span>
+
+                </div>
+            </div>
+
+            <div class="form-group">
+                <input type="email" ngModel name="email" #email="ngModel" required email class="form-control"
+                    [class.is-invalid]="email.invalid && email.touched" placeholder="Enter email">
+                <span class="error" *ngIf="email.touched && email.errors?.['required']">Required</span>
+                <span class="error" *ngIf="email.touched && email.errors?.['email']">Enter a valid email</span>
+            </div>
+
+            <div class="form-group">
+                <input type="password" ngModel name="password" #password="ngModel" required minlength="8"
+                    class="form-control" [class.is-invalid]="password.invalid && password.touched"
+                    placeholder="Enter password">
+                <span class="error" *ngIf="password.touched && password.errors?.['required']">Required</span>
+                <span class="error" *ngIf="password.touched && password.errors?.['minlength']">Min 8 characters</span>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <input type="text" [(ngModel)]="phone" name="phone" #phoneRef="ngModel" required
+                        pattern="^\+995[0-9]{9}$" class="form-control"
+                        [class.is-invalid]="phoneRef.invalid && phoneRef.touched" placeholder="+995591234567"
+                        (input)="onPhoneInput($event)">
+                    <span class="error" *ngIf="phoneRef.touched && phoneRef.errors?.['required']">Required</span>
+                    <span class="error" *ngIf="phoneRef.touched && phoneRef.errors?.['pattern']">Format: +995 followed
+                        by 9
+                        digits</span>
+                </div>
+
+                <div class="form-group">
+                    <input type="text" ngModel name="zipcode" #zipcode="ngModel" required class="form-control"
+                        [class.is-invalid]="zipcode.invalid && zipcode.touched" placeholder="Enter zip code">
+                    <span class="error" *ngIf="zipcode.touched && zipcode.errors?.['required']">Required</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <input type="text" ngModel name="address" #address="ngModel" required class="form-control"
+                    [class.is-invalid]="address.invalid && address.touched" placeholder="Enter address">
+                <span class="error" *ngIf="address.touched && address.errors?.['required']">Required</span>
+            </div>
+
+            <div class="form-group">
+                <input type="url" ngModel name="avatar" #avatar="ngModel" class="form-control"
+                    placeholder="Enter avatar URL">
+            </div>
+
+            <button type="submit" class="submit-btn" [disabled]="registerForm.invalid">Register</button>
+
+            <p>Do you already have an account? <a (click)="openLoginModal(); closeRegisterModal()">Login</a></p>
+        </form>
+    </div>
+</div>
+}
+
+<!-- LOGIN MODAL -->
+@if (showLoginModal) {
+<div class="modal-backdrop" (click)="closeLoginModal()">
+    <div class="modal-box login-modal" (click)="$event.stopPropagation()">
+        <button class="modal-close" (click)="closeLoginModal()">✕</button>
+        <h2>Login</h2>
+        <form #loginForm="ngForm" (ngSubmit)="loginForm.valid && signin(loginForm.value)">
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" ngModel name="email" #email="ngModel" required email class="form-control"
+                    [class.is-invalid]="email.invalid && email.touched" placeholder="Enter email">
+                <span class="error" *ngIf="email.touched && email.errors?.['required']">Required</span>
+                <span class="error" *ngIf="email.touched && email.errors?.['email']">Enter a valid email</span>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" ngModel name="password" #password="ngModel" required minlength="8"
+                    class="form-control" [class.is-invalid]="password.invalid && password.touched"
+                    placeholder="Enter password">
+                <span class="error" *ngIf="password.touched && password.errors?.['required']">Required</span>
+                <span class="error" *ngIf="password.touched && password.errors?.['minlength']">Min 8 characters</span>
+            </div>
+            <button type="submit" class="submit-btn" [disabled]="loginForm.invalid">Login</button>
+        </form>
+    </div>
+</div>
+}
+
+<!-- PROFILE MODAL -->
+@if (showProfileModal) {
+<div class="modal-backdrop" (click)="closeProfileModal()">
+    <div class="modal-box profile-modal" (click)="$event.stopPropagation()">
+        <button class="modal-close" (click)="closeProfileModal()">✕</button>
+        <img class="profile-avatar" [src]="currentUser?.avatar || 'assets/default-avatar.png'">
+        <h3>{{ currentUser?.firstName }} {{ currentUser?.lastName }}</h3>
+        <p>Your Email: {{ currentUser?.email }}</p>
+        <p>Your Phone Number: {{ currentUser?.phone }}</p>
+        <p>Your Password: {{ currentUser?.address }}</p>
+        <button class="btn btn-dark w-100 mb-2" (click)="signout()">Sign out</button>
+        <button class="btn btn-danger w-100" (click)="deleteAccount()">Delete account</button>
+    </div>
+</div>
+}
+
+<div class="container py-4">
+
+    <div class="row">
+
+        <!-- SIDEBAR FILTERS -->
+        <div class="col-lg-3 mb-4">
+
+            <div class="filter-box shadow-sm">
+
+                <h3 class="mb-4">ფილტრი</h3>
+
+                <!-- CATEGORY -->
+                <div class="mb-4">
+                    <h5 class="mb-3">კატეგორია</h5>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="category" [(ngModel)]="selectedCategory"
+                            value="all">
+                        <label class="form-check-label">ყველა</label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="category" [(ngModel)]="selectedCategory"
+                            value="laptops">
+                        <label class="form-check-label">Laptops</label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="category" [(ngModel)]="selectedCategory"
+                            value="phones">
+                        <label class="form-check-label">Phones</label>
+                    </div>
+                </div>
+
+                <!-- PRICE -->
+                <div class="mb-4">
+                    <h5 class="mb-3">ფასი (USD)</h5>
+                    <input type="number" class="form-control mb-2" [(ngModel)]="minPrice" placeholder="მინ">
+                    <input type="number" class="form-control" [(ngModel)]="maxPrice" placeholder="მაქს">
+                </div>
+
+                <div class="mb-4">
+                    <h5>ბრენდები</h5>
+                    <select class="brands-opp" [(ngModel)]="selectedBrand" (ngModelChange)="applyFilters()">
+                        <option value="all">ყველა</option>
+                        @for (b of brands; track b) {
+                        <option [value]="b">{{b | titlecase}}</option>
+                        }
+                    </select>
+                </div>
+
+                <!-- RATING -->
+                <div class="mb-4">
+                    <h5 class="mb-3">მინ. რეიტინგი</h5>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-outline-dark btn-sm" (click)="minRating = 5">5</button>
+
+                        <button class="btn btn-outline-dark btn-sm" (click)="minRating = 4">4+</button>
+
+                        <button class="btn btn-outline-dark btn-sm" (click)="minRating = 3">3+</button>
+
+                        <button class="btn btn-outline-dark btn-sm" (click)="minRating = 2">2+</button>
+
+                        <button class="btn btn-outline-dark btn-sm" (click)="minRating = 1">1+</button>
+                    </div>
+                </div>
+
+                <!-- FILTER BUTTON -->
+                <button class="btn btn-dark w-100" (click)="applyFilters()">
+                    გაფილტვრა
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- PRODUCTS -->
+        <div class="col-lg-9">
+
+            <div class="row g-4">
+
+                <!-- card -->
+
+                @for(product of filteredProducts; track product._id){
+
+                <div class="col-md-6 col-lg-4">
+
+                    <div class="card h-100 product-card shadow-sm border-0">
+
+                        <div class="image-wrapper">
+                            <img [src]="product.thumbnail" [alt]="product.title" class="card-img-top product-image">
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+
+                            <h5 class="product-title" (click)="openProduct(product)"
+                                [ngStyle]="{ 'cursor': 'pointer' }">
+                                {{ product.title }}
+                            </h5>
+
+                            <p class="text-muted mb-2">
+                                {{ product.category.name }}
+                            </p>
+
+                            <div class="mb-2">
+                                ⭐ {{ product.rating }}
+                            </div>
+
+                            <h4 class="fw-bold mb-3">
+                                {{ product.price.current }}
+                                {{ product.price.currency }}
+                            </h4>
+                                                        
+                            <button class="btn btn-dark mt-auto" 
+                              (click)="addToCart(product._id)"
+                              [disabled]="product.stock <= 0">
+                              {{ product.stock <= 0 ? 'Out of Stock' : 'დამატება კალათში' }}
+                            </button>
+                            
+                        </div>
+                    </div>
+
+                </div>
+
+                }
+
+                <!-- damatebiti info -->
+
+                @if(selectedProduct) {
+                <div class="modal-backdrop" (click)="closeProduct()">
+                    <div class="modal-box" (click)="$event.stopPropagation()">
+                        <button class="modal-close" (click)="closeProduct()">✕</button>
+
+                        <div class="modal-img-wrap">
+                            <img class="modal-main-img" [src]="activeImage" [alt]="selectedProduct.title">
+
+                            <div class="modal-thumbs">
+                                @for (img of selectedProduct.images; track img) {
+                                <button class="modal-button">
+                                    <img class="modal-thumb" [class.active]="img === activeImage" [src]="img"
+                                        [alt]="selectedProduct.title" (click)="activeImage = img">
+                                </button>
+                                }
+                            </div>
+                            <div>
+                                
+                                <!-- shefaseba -->
+
+                                <h3>შეფასება</h3>
+
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <input type="text" ngModel name="firstName" #firstName="ngModel" required
+                                            minlength="2" [class.is-invalid]="firstName.invalid && firstName.touched"
+                                            class="form-control" placeholder="Enter name">
+
+                                        <span class="error"
+                                            *ngIf="firstName.touched && firstName.errors?.['required']">Required</span>
+                                        <span class="error"
+                                            *ngIf="firstName.touched && firstName.errors?.['minlength']">Min 2
+                                            characters</span>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="text" ngModel name="lastName" class="form-control"
+                                            #lastName="ngModel" required minlength="2"
+                                            [class.is-invalid]="lastName.invalid && lastName.touched"
+                                            placeholder="Enter last name">
+
+
+                                        <span class="error"
+                                            *ngIf="lastName.touched && lastName.errors?.['required']">Required</span>
+                                        <span class="error"
+                                            *ngIf="lastName.touched && lastName.errors?.['minlength']">Min 2
+                                            characters</span>
+                                    </div>
+                                </div>
+                                <div class="stars-input">
+                                    @for (star of [1, 2, 3, 4, 5]; track star) {
+                                    <span (click)="reviewRating = star" (mouseenter)="hoverRating = star"
+                                        (mouseleave)="hoverRating = 0"
+                                        [style.color]="star <= (hoverRating || reviewRating) ? '#f5a623' : '#ccc'">★</span>
+                                    }
+                                </div>
+
+                                <div class="modal-rating">
+                                    <button (click)="submitReview()" class="btn btn-outline-dark btn-sm mb-3">
+                                        შეფასება
+                                    </button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="modal-body">
+                            <h2>{{selectedProduct.title}}</h2>
+                            <p>{{selectedProduct.description}}</p>
+                            <p>Brand: {{selectedProduct.brand}}</p>
+                            <p>Category: {{selectedProduct.category.name}}</p>
+                            <p>Rating: ⭐{{selectedProduct.rating}}</p>
+                            <p>Warranty: {{selectedProduct.warranty}} months</p>
+                            <p>Stock: {{selectedProduct.stock}}</p>
+                            <p>Released: {{selectedProduct.issueDate | date}}</p>
+                            <h3>{{selectedProduct.price.currency}} {{selectedProduct.price.current}}</h3>
+
+                            <button class="btn btn-dark mt-auto" 
+                              (click)="addToCart(selectedProduct._id)"
+                              [disabled]="selectedProduct.stock <= 0">
+                              {{ selectedProduct.stock <= 0 ? 'Out of Stock' : 'დამატება კალათში' }}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                }
+
+
+
+            </div>
+            <!-- footer -->
+
+            <div class="d-flex justify-content-center gap-2 mt-5">
+                @for (page of totalPages; track page) {
+                <button class="btn btn-outline-dark" (click)="loadPage(page)">{{ page }}</button>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

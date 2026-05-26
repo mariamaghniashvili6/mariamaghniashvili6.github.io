@@ -1,0 +1,84 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm py-3">
+    <div class="container">
+        <a class="navbar-brand fw-bold fs-3" routerLink="/">Online Store</a>
+        <div class="d-flex align-items-center gap-3">
+            <div class="nav-links d-flex align-items-center gap-3">
+                <a routerLink="/cart" class="nav-link-custom">🛒 Cart</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <h2 class="mb-4">🛒 კალათა</h2>
+
+    @if (basket.length === 0) {
+        <div class="text-center py-5 text-muted">
+            <p class="fs-5">კალათა ცარიელია.</p>
+            <a routerLink="/" class="btn btn-dark mt-2">მაღაზიაში დაბრუნება</a>
+        </div>
+    }
+
+    @if (basket.length > 0) {
+            <table class="table table-stripped">
+                <thead class="table-dark">
+                    <tr>
+                        <th></th>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th class="total">Rating</th>
+                        <th class="total">Stock</th>
+                        <th>Qty</th>
+                        <th class="total">Total</th>
+                        <th class="total">Review</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (item of basket; track item.productId; let i = $index) {
+                        <tr>
+                            <td>
+                                <button class="btn btn-emphasis-color btn-sm me-2"
+                                    (click)="deleteProduct(item.productId)">✕</button>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <img [src]="item.product.thumbnail" [alt]="item.product.title"
+                                        style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+                                    <span class="fw-semibold">{{ item.product.title }}</span>
+                                </div>
+                            </td>
+                            <td>{{ item.product.price.current }} {{ item.product.price.currency }}</td>
+                            <td class="total">⭐ {{ item.product.rating }}</td>
+                            <td class="total">{{ item.product.stock }}</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <button class="btn btn-outline-dark btn-sm plus-minus1"
+                                        (click)="decreaseQuantity(item)">−</button>
+                                    <span class="px-2 fw-bold">{{ item.quantity }}</span>
+                                    <button class="btn btn-outline-dark btn-sm plus-minus1"
+                                        (click)="increaseQuantity(item)"
+                                        [disabled]="item.quantity >= item.product.stock">+</button>
+                                </div>
+                            </td>
+                            <td class="fw-bold total">
+                                {{ item.product.price.current * item.quantity | number:'1.2-2' }}
+                                {{ item.product.price.currency }}
+                            </td>
+                            <td class="total">💬 {{ item.product.ratings?.length ?? 0 }}</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot class="text-start">
+                    <tr>
+                        <td colspan="6" class="text-start fw-bold fs-5">სულ: {{ total | number:'1.2-2' }} USD</td>
+                        
+                    </tr>
+                </tfoot>
+            </table>
+        
+
+        <div class="d-flex justify-content-between mt-3">
+            <a routerLink="/" class="btn btn-outline-dark">← მაღაზიაში დაბრუნება</a>
+        </div>
+    }
+</div>

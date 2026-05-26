@@ -1,0 +1,47 @@
+.nav-link-custom {
+  color: white;
+  text-decoration: none;
+  font-weight: 500;
+  transition: 0.2s;
+}
+
+.nav-link-custom:hover {
+  color: #adb5bd;
+}
+
+.navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+
+.main-container {
+    padding: 16px;
+}
+
+@media (max-width: 768px) {
+
+    .table {
+        font-size: 13px;
+    }
+
+    .table td img {
+        width: 55px !important;
+    }
+    .total{
+        display: none;
+    }
+
+    .plus-minus1{
+        width: 15px;
+        height: 30px;
+    }
+    
+    .classFORprice {
+        display: none;
+    }
+}
